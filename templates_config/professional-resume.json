@@ -1,0 +1,14 @@
+{
+    "name":"professional-resume",
+    "description" : "A clean and modern resume template for professionals",
+    "link":"/fill/professional-resume" ,
+    
+    "args":[
+    {"name": "title",  "has_childs" :false},
+    {"name": "name", "has_childs" :false},
+    {"name": "tagline", "has_childs" :false},
+    {"name": "about_me", "has_childs" :false},
+    {"name": "projects",  "has_childs" :false },
+    {"name": "contact_info"}
+],
+"image" : "media/image1.png"}
