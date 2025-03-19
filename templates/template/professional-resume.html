@@ -42,7 +42,7 @@
             <p>{{ contact_info }}</p>
         </div>
     </section>
-
+    {{deploy_button | safe }}
     <footer>
         <div class="container">
             <p>&copy; {{ 2025 }} {{ name }}. All rights reserved.</p>
@@ -130,5 +130,6 @@
         console.log('Portfolio loaded!');
     });
    </script>
+   
 </body>
 </html>
