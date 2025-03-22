@@ -1,0 +1,26 @@
+{
+    "name": "antique-cafe",
+    "description": "A parallax HTML5 template for a cafe with good responsiveness.",
+    "link": "/fill/antique-cafe",
+    "args": [
+        {"name": "title", "has_childs": false},
+        {"name": "tagline", "has_childs": false},
+        {"name": "intro_description", "has_childs": false},
+        {"name": "menu_title", "has_childs": false},
+        {"name": "menu_items", "has_childs": true, "childs": [
+            {"name": "name", "has_childs": false},
+            {"name": "price_small", "has_childs": false},
+            {"name": "price_large", "has_childs": false},
+            {"name": "image", "has_childs": false}]},
+
+        {"name": "about_title", "has_childs": false},
+        {"name": "about_description", "has_childs": false},
+        {"name": "contact_title", "has_childs": false},
+        {"name": "contact_description", "has_childs": false},
+        {"name": "contact_email", "has_childs": false},
+        {"name": "contact_phone", "has_childs": false},
+        {"name": "footer_copyright", "has_childs": false},
+        {"name": "footer_design_credit", "has_childs": false}
+    ],
+    "image": "media/antique-cafe.png"
+}
