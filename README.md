@@ -1,47 +1,275 @@
-# Project Documentation: Website Generation and Deployment
+# Faraan Project Workflow Documentation
+## Instalation
+
+### 1. use github to get the project , run :
+        >> git clone https://github.com/Mouniraithammadi/Faraan-generat-websites.git
+        >> cd Faraan-generat-websites
+### 2. install requirements :
+        >> pip install -r requirments.txt
+### 3. open screen to run the project (optional) :
+        >> screen -S app # to create the screen (open it with -r and quit it using ctrl A + B )
+### 4. run the project inside the screen (deploy it using Falsk) :
+        >> python3 app.py
+        
 
 ## Overview
-This project is designed to generate and deploy websites for customers. It includes a Flask-based web application that allows users to choose templates, fill in necessary information, and deploy their websites.
+
+This project is a web-based template generator system built with Flask. It allows users to select from various website templates, customize them by filling in specific parameters, preview the results, and deploy the final website with a unique URL.
 
 ## Project Structure
-The project consists of the following files and directories:
 
-- **`tools.py`**: Contains utility functions to keep the code organized and modular.
-- **`requirements.txt`**: Lists all the required Python libraries, such as Flask, needed to run the project.
-- **`deploy.py`**: Handles the deployment of user websites after they have selected a template and filled in the required information.
-- **`app.py`**: Contains the Flask application and defines the routes, such as `/` for the dashboard, `/fill/` for filling template information, and `/deploy/` for deployment.
-- **`images/`**: Directory for storing images related to templates or template snippets.
-- **`static/` and `templates/`**: Standard directories for Flask applications, containing static files and HTML templates, respectively.
-- **`templates_config/`**: Contains configuration files for the website templates, specifying the required arguments to fill in each template.
-- **`templates/deploy/`**: Stores the deployed websites, each identified by a unique `deployment_id.html`.
-- **`templates/template/`**: Contains the HTML templates for the websites.
+```
+project/
+├── _pycache_/
+├── .idea/
+├── images/              # Stores image assets
+├── static/              # Static files for antique-cafe template
+├── TEMP/                # Contains the Finter template and deployed sites
+│   ├── css/
+│   ├── fonts/
+│   ├── images/
+│   ├── js/
+│   ├── about.html       # Template pages
+│   ├── contact.html
+│   ├── index.html
+│   ├── service.html
+│   ├── team.html
+│   └── templates/
+│       ├── deploy/      # Deployed template instances
+│       └── template/    # Available templates
+│           ├── antique-cafe.html
+│           ├── professional-resume.html
+│       ├── deploy_button.html
+│       ├── fill_template_info.html
+│       └── templates.html
+├── templates_config/  # Configuration files for templates
+│       ├── antique-cafe.json
+│       └── professional-resume.json
+├── venv/
+├── .gitignore
+├── app.py               # Main Flask application
+├── deploy.py            # Deployment utilities
+├── tools.py
+└── README.md
+```
 
-## Workflow Overview
+## Core Files
+
+### app.py
+
+This is the main Flask application that handles all routes and application logic.
+
+### tools.py
+
+Contains utility functions for template management, ID generation, and HTML rendering.
+
+## Template Configuration
+
+Each template has a JSON configuration file in the `templates_config/` directory that defines the parameters required for customization.
+
+Example configuration structure:
+```json
+{
+    "name": "antique-cafe",
+    "description": "A parallax HTML5 template for a cafe with good responsiveness.",
+    "link": "/fill/antique-cafe",
+    "args": [
+        {"name": "title", "has_childs": false},
+        {"name": "tagline", "has_childs": false},
+        {"name": "intro_description", "has_childs": false},
+        {"name": "menu_title", "has_childs": false},
+        {"name": "menu_items", "has_childs": true, "childs": [
+            {"name": "name", "has_childs": false},
+            {"name": "price_small", "has_childs": false},
+            {"name": "price_large", "has_childs": false},
+            {"name": "image", "has_childs": false}]},
+
+        {"name": "about_title", "has_childs": false},
+        {"name": "about_description", "has_childs": false},
+        {"name": "contact_title", "has_childs": false},
+        {"name": "contact_description", "has_childs": false},
+        {"name": "contact_email", "has_childs": false},
+        {"name": "contact_phone", "has_childs": false},
+        {"name": "footer_copyright", "has_childs": false},
+        {"name": "footer_design_credit", "has_childs": false}
+    ],
+    "image": "media/antique-cafe.png"
+}
+```
+
+## Workflow
 
 ### 1. Template Selection
-- The client starts by selecting a template from the available website templates.
-- Each template is associated with a unique ID and a configuration file that specifies the required fields.
 
-### 2. Filling Template Information
-- After selecting a template, the client is redirected to the fill page.
-- The system retrieves the template's configuration file based on its ID.
-- The client is presented with fields to fill in, such as title, about us, and other relevant information.
-- The fields displayed depend on the template's configuration.
+**URL: /**
 
-### 3. Preview and Edit
-- Once the client fills in the required information, they are taken to a preview page where the template is populated with the provided data.
-- If the client is not satisfied with the result, they can return to the fill page to modify the information.
+The user starts at the home page, which displays all available templates. The templates are loaded from the `templates_config/` directory using the `get_templates()` function.
 
-### 4. Deployment
-- If the client is satisfied with the preview, they can proceed to deploy the website by clicking the deploy button.
-- The deployed website will be accessible at a unique URL: `our-domain.com/deployment_id`.
-- The `deployment_id` is a unique identifier generated for each deployment.
+```python
+@app.route('/')
+def home():
+    templates = get_templates()
+    return render_template("templates.html", templates=templates)
+```
 
-## Future Enhancements
-- **AI Integration**: Plan to integrate AI to assist in template customization and content generation.
-- **Payment Processes**: Implement payment gateways to handle transactions for premium templates or additional services.
-- **Domain Purchase**: Enable clients to purchase custom domains directly through the platform.
-- **Server Management**: Develop features for managing and scaling server resources to handle deployed websites efficiently.
+The `get_templates()` function scans the directory and loads configuration data for each template:
 
-## Conclusion
-This system aims to streamline the process of website creation and deployment, offering clients a user-friendly interface and flexible customization options. Future enhancements will further enhance the platform's capabilities, making it a comprehensive solution for website generation and management.
+```python
+def get_templates():
+    rows = []
+    for path in os.listdir("templates_config"):
+        rows.append(json.load(open(f"templates_config/{path}","r")))
+    return rows
+```
+
+### 2. Template Configuration
+
+**URL: /fill/<template_id>**
+
+After selecting a template, the user is directed to a form page where they can input the required parameters for the selected template.
+
+```python
+@app.route('/fill/<temp>')
+def fill(temp):
+    conf = json.load(open(f"templates_config/{temp}.json", "r"))
+    fields = conf["args"]
+    return render_template("fill_template_info.html", fields=fields, template_id=temp)
+```
+
+The form is dynamically generated based on the template's configuration file, which specifies the fields needed to customize the template.
+
+### 3. Template Preview
+
+**URL: /template/<template_id>**
+
+When the user submits the form, the application processes the form data and renders a preview of the template with the provided information.
+
+```python
+@app.route("/template/<temp>", methods=["POST"])
+def template(temp):
+    form_data = request.form.to_dict(flat=False)
+    processed_data = {}
+
+    # Process form data to handle dynamic items
+    for key, value in form_data.items():
+        if '[' in key and ']' in key:
+            field_name, index, child_name = key.split('[')[0], int(key.split('[')[1].split(']')[0]), key.split('[')[2].rstrip(']')
+            if field_name not in processed_data:
+                processed_data[field_name] = []
+            if len(processed_data[field_name]) <= index:
+                processed_data[field_name].append({})
+            processed_data[field_name][index][child_name] = value[0]
+        else:
+            processed_data[key] = value[0]
+
+    id_ = generate_id()
+    forms_data[id_] = {"template": temp, "form": processed_data}
+    return render_template(f"template/{temp}.html", **processed_data, deploy_button=str(button_html(id_)))
+```
+
+The preview includes a floating "Deploy" button that allows the user to deploy the template if they are satisfied with it.
+
+### 4. Template Deployment
+
+**URL: /deploy/<form_id>**
+
+When the user clicks the "Deploy" button, the application processes the final template with the user's data and saves it with a unique ID.
+
+```python
+@app.route('/deploy/<form_id>')
+def deploy_template(form_id):
+    deploy_data = forms_data[form_id]
+    temp = deploy_data["template"]
+    form = deploy_data["form"]
+    deploy_html = render_template(f"template/{temp}.html", **form)
+    save_template(form_id, deploy_html)
+    return redirect(f"/{form_id}")
+```
+
+The `save_template()` function writes the rendered HTML to a file in the `templates/deploy/` directory:
+
+```python
+def save_template(id_, html):
+    path = f"deploy/{id_}.html"
+    with open("templates/"+path, "w") as f:
+        f.write(html)
+    return path
+```
+
+### 5. Accessing Deployed Template
+
+**URL: /<deployed_id>**
+
+After deployment, the user is redirected to a unique URL for their deployed template.
+
+```python
+@app.route('/<deployed_id>')
+def home_deployed(deployed_id):
+    return render_template(f"deploy/{deployed_id}.html")
+```
+
+## Key Utilities
+
+### UUID Generation
+
+The application generates unique identifiers for each deployed template using UUID:
+
+```python
+def generate_id():
+    return str(uuid.uuid4())
+```
+
+### Deploy Button HTML
+
+The application adds a floating "Deploy" button to template previews:
+
+```python
+button_html = lambda id_ :"""
+  <style>
+    /* Floating button styling */
+    .floating-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      /* Additional styling... */
+    }
+  </style>
+  <button class="floating-button" onclick="window.location.href='/deploy/"""+id_+"""'">
+    Deploy
+  </button>
+"""
+```
+
+### Media Serving
+
+The application serves media files from the `images/` directory:
+
+```python
+@app.route('/media/<path:filename>')
+def media(filename):
+    return send_from_directory('images', filename)
+```
+
+## Advanced Features
+
+### Dynamic Form Items
+
+The application supports dynamic form items, allowing templates to include arrays of objects (e.g., multiple team members, portfolio items, etc.). The processing logic handles form field names with array notation like `field_name[index][property]`.
+
+## Running the Application
+
+The Flask application runs on port 80 and is accessible from any host:
+
+```python
+if __name__ == '__main__':
+    app.run(host="0.0.0.0", port=80)
+```
+
+## Dependencies
+
+The application requires the following dependencies:
+- Flask
+- Python standard libraries: json, os, uuid
+
+These dependencies are listed in the requirements.txt file.
