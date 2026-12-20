@@ -1,20 +1,19 @@
-# Faraan Project Workflow Documentation
-## Instalation
+# Template-Based Website Generator
 
-### 1. use github to get the project , run :
-        >> git clone https://github.com/Mouniraithammadi/Faraan-generat-websites.git
-        >> cd Faraan-generat-websites
-### 2. install requirements :
-        >> pip install -r requirments.txt
-### 3. open screen to run the project (optional) :
-        >> screen -S app # to create the screen (open it with -r and quit it using ctrl A + B )
-### 4. run the project inside the screen (deploy it using Falsk) :
-        >> python3 app.py
-        
+Pick a design, fill in its fields, and preview the generated page. This Flask app pairs HTML templates with JSON definitions so each design can request its own content.
 
-## Overview
+## Local setup
 
-This project is a web-based template generator system built with Flask. It allows users to select from various website templates, customize them by filling in specific parameters, preview the results, and deploy the final website with a unique URL.
+```bash
+git clone https://github.com/Mouniraithammadi/generat-websites.git
+cd generat-websites
+python -m pip install -r requirments.txt
+python app.py
+```
+
+## Follow a template through the app
+
+Compare [the café template](templates/template/antique-cafe.html) with [its field definitions](templates_config/antique-cafe.json). The `/fill/<temp>` route renders the form and `POST /template/<temp>` handles submission. Check the preview before using the deployment route.
 
 ## Project Structure
 
@@ -273,3 +272,7 @@ The application requires the following dependencies:
 - Python standard libraries: json, os, uuid
 
 These dependencies are listed in the requirements.txt file.
+
+---
+
+**Topics** · [python](https://github.com/topics/python) · [flask](https://github.com/topics/flask) · [jinja2](https://github.com/topics/jinja2) · [website-generator](https://github.com/topics/website-generator) · [html](https://github.com/topics/html)
